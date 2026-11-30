@@ -12,24 +12,29 @@ import java.net.*;
 public class Main {
 
     static void main(String[] args) {
-        try {
-            String player;
+            String player = "";
             do {
-                IO.println("===============================================");
-                player = IO.readln("Enter player (q to quit):\n");
-                if (player.equalsIgnoreCase("q")) {
-                    break;
-                }
-                JSONObject playerIDData = (JSONObject) getPlayerID(player);
-                if (playerIDData != null) {
-                    String playerID = (String) playerIDData.get("id");
+                try {
+                    IO.println("===============================================");
+                    player = IO.readln("Enter player (q to quit):\n");
+                    if (player.equalsIgnoreCase("q")) {
+                        break;
+                    }
+                    JSONObject playerIDData = (JSONObject) getPlayerID(player);
+                    if (playerIDData != null) {
+                        JSONArray data = (JSONArray) playerIDData.get("data");
+                        String playerID = ((JSONObject) data.get(0)).get("id").toString();
+                        IO.println("Player ID: " + playerID);
+                    } else {
+                        IO.println("jsonobject is null");
+                    }
+                } catch (NullPointerException e) {
+                    e.printStackTrace();
+                } catch (Exception e) {
+                    e.printStackTrace();
                 }
             } while (!player.equalsIgnoreCase("q"));
-        } catch (NullPointerException e) {
-            e.printStackTrace();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+
     }
 
     private static JSONObject getPlayerID(String player) {
@@ -65,12 +70,11 @@ public class Main {
 
     private static HttpURLConnection fetchApiResponse(String urlString) {
         try {
-            String apiKey = "bbs_live_00000ZN6r37YD8GIAIJUJagR0Gpk8110f488XHOm51z68ack";
             URI uri = new URI(urlString);
             URL url = uri.toURL();
             HttpURLConnection connection = (HttpURLConnection) url.openConnection();
             connection.setRequestMethod("GET");
-            connection.setRequestProperty("Authorization", "Bearer " + apiKey);
+            connection.setRequestProperty("Authorization", "Bearer " + System.getenv("API_KEY"));
             connection.setRequestProperty("Accept", "application/json");
             return connection;
         } catch (IOException | URISyntaxException e) {
