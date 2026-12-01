@@ -29,4 +29,4 @@ like, edit players.txt to change the players the
 list considers.
 
 Walkthrough:
-https://github.com/jspillane17/basketball-ranker
+https://youtu.be/wjYkeXtJ_18
