@@ -20,14 +20,10 @@ public class Main {
                     if (player.equalsIgnoreCase("q")) {
                         break;
                     }
-                    JSONObject playerIDData = (JSONObject) getPlayerID(player);
-                    if (playerIDData != null) {
-                        JSONArray data = (JSONArray) playerIDData.get("data");
-                        String playerID = ((JSONObject) data.get(0)).get("id").toString();
-                        IO.println("Player ID: " + playerID);
-                    } else {
-                        IO.println("jsonobject is null");
-                    }
+                    String playerID = getPlayerID(player);
+                    IO.println("PLAYER ID: " + playerID);
+                    double ppg = getPPG(playerID);
+                    IO.println("ppg: " + ppg);
                 } catch (NullPointerException e) {
                     e.printStackTrace();
                 } catch (Exception e) {
@@ -37,7 +33,7 @@ public class Main {
 
     }
 
-    private static JSONObject getPlayerID(String player) {
+    private static String getPlayerID(String player) {
         player = player.replaceAll(" ", "+");
         String urlString = "https://api.bigballsdata.com/v1/players?sport=basketball&league=nba&name=" + player;
         try {
@@ -47,7 +43,29 @@ public class Main {
             }
             String jsonResponse = readApiResponse(apiConnection);
             JSONParser parser = new JSONParser();
-            return (JSONObject) parser.parse(jsonResponse);
+            JSONObject playerData = (JSONObject) parser.parse(jsonResponse);
+            JSONArray data = (JSONArray) playerData.get("data");
+            return ((JSONObject) data.get(0)).get("id").toString();
+        } catch (IOException | ParseException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static double getPPG(String playerID) {
+        String urlString = "https://api.bigballsdata.com/v1/players/" + playerID + "/stats?sport=basketball&season=2026";
+        try {
+            HttpURLConnection apiConnection = fetchApiResponse(urlString);
+            if (apiConnection.getResponseCode() != 200) {
+                IO.println("Could not connect");
+                return -1;
+            }
+            String jsonResponse = readApiResponse(apiConnection);
+            IO.println(jsonResponse);
+            JSONObject root = (JSONObject) new JSONParser().parse(jsonResponse);
+            JSONObject data = (JSONObject) root.get("data");
+            if (data == null) return -1;
+            Object ppg = data.get("ppg");
+            return ppg == null ? -1 : ((Number) ppg).doubleValue();
         } catch (IOException | ParseException e) {
             throw new RuntimeException(e);
         }
