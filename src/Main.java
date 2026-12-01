@@ -28,7 +28,7 @@ public class Main {
                 e.printStackTrace();
             }
             for (int i = 0; i < 10; i++) {
-                IO.println(topTen.get(i) + " -- " + topTenScores.get(i));
+                IO.println((i + 1) + ". " + topTen.get(i) + " -- " + topTenScores.get(i));
             }
 
     }
