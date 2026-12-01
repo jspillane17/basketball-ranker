@@ -39,15 +39,18 @@ public class Main {
         try {
             HttpURLConnection apiConnection = fetchApiResponse(urlString);
             if (apiConnection.getResponseCode() != 200) {
+                IO.println("Could not connect to API for " + player);
                 return null;
             }
             String jsonResponse = readApiResponse(apiConnection);
-            JSONParser parser = new JSONParser();
-            JSONObject playerData = (JSONObject) parser.parse(jsonResponse);
-            JSONArray data = (JSONArray) playerData.get("data");
+            JSONObject root = (JSONObject) new JSONParser().parse(jsonResponse);
+            JSONArray data = (JSONArray) root.get("data");
             return ((JSONObject) data.get(0)).get("id").toString();
         } catch (IOException | ParseException e) {
             throw new RuntimeException(e);
+        } catch (IndexOutOfBoundsException e) {
+            IO.println(player + " failed");
+            return null;
         }
     }
 
@@ -60,7 +63,6 @@ public class Main {
                 return -1;
             }
             String jsonResponse = readApiResponse(apiConnection);
-            IO.println(jsonResponse);
             JSONObject root = (JSONObject) new JSONParser().parse(jsonResponse);
             JSONObject data = (JSONObject) root.get("data");
             if (data == null) return -1;
