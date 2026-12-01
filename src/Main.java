@@ -4,31 +4,32 @@ import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
 
 import javax.net.ssl.HttpsURLConnection;
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
+import java.io.*;
 import java.net.*;
+import java.util.ArrayList;
 
 public class Main {
 
     static void main(String[] args) {
             String player = "";
-            do {
-                try {
-                    IO.println("===============================================");
-                    player = IO.readln("Enter player (q to quit):\n");
-                    if (player.equalsIgnoreCase("q")) {
-                        break;
+            ArrayList<String> topTen = new ArrayList<String>();
+            ArrayList<Double> topTenScores = new ArrayList<Double>();
+            try (BufferedReader br = new BufferedReader(new FileReader("players.txt"))) {
+                while ((player = br.readLine()) != null) {
+                    try {
+                        String playerID = getPlayerID(player);
+                        updateTopTen(topTen, topTenScores, player, playerID);
+                    } catch (Exception e) {
+                        e.printStackTrace();
                     }
-                    String playerID = getPlayerID(player);
-                    IO.println("PLAYER ID: " + playerID);
-                    IO.println(useFormula(playerID));
-                } catch (NullPointerException e) {
-                    e.printStackTrace();
-                } catch (Exception e) {
-                    e.printStackTrace();
+
                 }
-            } while (!player.equalsIgnoreCase("q"));
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+            for (int i = 0; i < 10; i++) {
+                IO.println(topTen.get(i) + " -- " + topTenScores.get(i));
+            }
 
     }
 
@@ -75,6 +76,34 @@ public class Main {
         double rpg = getStat(playerID, "rpg");
         double apg = getStat(playerID, "apg");
         return 5 * Math.log(ppg) + 3 * Math.log(rpg) + 3 * Math.log(apg);
+    }
+
+    private static void updateTopTen(ArrayList<String> topTen,
+                                     ArrayList<Double> topTenScores,
+                                     String player,
+                                     String playerID) {
+        double score = useFormula(playerID);
+        if (topTen.size() == 0) {
+            topTen.add(player);
+            topTenScores.add(score);
+            return;
+        }
+        for (int i = 0; i < topTenScores.size(); i++) {
+            if (topTenScores.get(i) < score) {
+                topTen.add(i, player);
+                topTenScores.add(i, score);
+                if (topTen.size() > 10) {
+                    topTen.remove(10);
+                    topTenScores.remove(10);
+                }
+                return;
+            }
+        }
+        if (topTen.size() < 10) {
+            topTen.add(player);
+            topTenScores.add(score);
+        }
+
     }
 
     private static String readApiResponse(HttpURLConnection apiConnection) {
