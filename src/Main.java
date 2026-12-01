@@ -22,7 +22,7 @@ public class Main {
                     }
                     String playerID = getPlayerID(player);
                     IO.println("PLAYER ID: " + playerID);
-                    double ppg = getPPG(playerID);
+                    double ppg = getStat(playerID, "ppg");
                     IO.println("ppg: " + ppg);
                 } catch (NullPointerException e) {
                     e.printStackTrace();
@@ -51,7 +51,7 @@ public class Main {
         }
     }
 
-    private static double getPPG(String playerID) {
+    private static double getStat(String playerID, String stat) {
         String urlString = "https://api.bigballsdata.com/v1/players/" + playerID + "/stats?sport=basketball&season=2026";
         try {
             HttpURLConnection apiConnection = fetchApiResponse(urlString);
@@ -64,8 +64,8 @@ public class Main {
             JSONObject root = (JSONObject) new JSONParser().parse(jsonResponse);
             JSONObject data = (JSONObject) root.get("data");
             if (data == null) return -1;
-            Object ppg = data.get("ppg");
-            return ppg == null ? -1 : ((Number) ppg).doubleValue();
+            Object statObject = data.get(stat);
+            return statObject == null ? -1 : ((Number) statObject).doubleValue();
         } catch (IOException | ParseException e) {
             throw new RuntimeException(e);
         }
