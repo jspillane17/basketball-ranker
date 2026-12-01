@@ -22,8 +22,7 @@ public class Main {
                     }
                     String playerID = getPlayerID(player);
                     IO.println("PLAYER ID: " + playerID);
-                    double ppg = getStat(playerID, "ppg");
-                    IO.println("ppg: " + ppg);
+                    IO.println(useFormula(playerID));
                 } catch (NullPointerException e) {
                     e.printStackTrace();
                 } catch (Exception e) {
@@ -69,6 +68,13 @@ public class Main {
         } catch (IOException | ParseException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    private static double useFormula(String playerID) {
+        double ppg = getStat(playerID, "ppg");
+        double rpg = getStat(playerID, "rpg");
+        double apg = getStat(playerID, "apg");
+        return 5 * Math.log(ppg) + 3 * Math.log(rpg) + 3 * Math.log(apg);
     }
 
     private static String readApiResponse(HttpURLConnection apiConnection) {
